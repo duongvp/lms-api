@@ -8,10 +8,11 @@ model Role {
   name            String           @db.VarChar(100)
   description     String?          @db.VarChar(255)
   isActive        Boolean          @default(true)
+  fieldPolicy     Json?            // Chính sách hiển thị/sửa trường theo module (JSON)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   userRoles       UserRole[]
-  rolePermissions RolePermission[]
+  rolePermissions RolePermission[]  
 
   @@map("roles")
 }
@@ -56,4 +57,33 @@ model RolePermission {
   @@index([roleId])
   @@index([permissionId])
   @@map("role_permissions")
+}
+
+/// ===============================================================
+/// Quản lý Module và Trường (để cấu hình fieldPolicy)
+/// ===============================================================
+
+model Module {
+  id        BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  code      String         @unique @db.VarChar(50)
+  name      String         @db.VarChar(100)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  fields    ModuleField[]
+
+  @@map("modules")
+}
+
+model ModuleField {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  moduleId   BigInt   @db.UnsignedBigInt
+  fieldCode  String   @db.VarChar(50)
+  fieldLabel String   @db.VarChar(100)
+  fieldType  String?  @db.VarChar(20) // text, number, date, ... (tuỳ chọn)
+  sortOrder  Int      @default(0)     // thứ tự hiển thị
+  module     Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@unique([moduleId, fieldCode])
+  @@index([moduleId])
+  @@map("module_fields")
 }
